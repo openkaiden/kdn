@@ -39,6 +39,31 @@ pub fn list_sandboxes(api: &Api, gateway: Option<&str>) -> Result<Vec<Sandbox>, 
     Ok(sandboxes)
 }
 
+/// The gateway of a sandbox: the given one, or the only gateway that has a sandbox with that name.
+pub fn resolve_gateway(
+    api: &Api,
+    name: &str,
+    gateway: Option<&str>,
+) -> Result<String, Box<dyn Error>> {
+    if let Some(gateway) = gateway {
+        return Ok(gateway.to_string());
+    }
+    let gateways: Vec<String> = list_sandboxes(api, None)?
+        .into_iter()
+        .filter(|sandbox| sandbox.name == name)
+        .map(|sandbox| sandbox.gateway)
+        .collect();
+    match gateways.as_slice() {
+        [] => Err(format!("Sandbox \"{name}\" not found").into()),
+        [gateway] => Ok(gateway.clone()),
+        _ => Err(format!(
+            "Sandbox \"{name}\" exists on gateways {}: pick one with --gateway",
+            gateways.join(", ")
+        )
+        .into()),
+    }
+}
+
 pub fn run(api: &Api, gateway: Option<&str>, json_output: bool) -> Result<(), Box<dyn Error>> {
     let sandboxes = list_sandboxes(api, gateway)?;
 

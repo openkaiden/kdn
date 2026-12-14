@@ -106,6 +106,13 @@ impl Api {
     pub fn get_json<T: DeserializeOwned>(&self, path: &str) -> Result<T, Box<dyn Error>> {
         Ok(serde_json::from_str(&self.get_text(path)?)?)
     }
+
+    pub fn delete(&self, path: &str) -> Result<(), Box<dyn Error>> {
+        ureq::delete(format!("http://{}{path}", self.host))
+            .header("Authorization", &self.authorization)
+            .call()?;
+        Ok(())
+    }
 }
 
 #[cfg(test)]

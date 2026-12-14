@@ -1,6 +1,6 @@
 # kdn
 
-`kdn` is the command line interface of [Kaiden](https://github.com/openkaiden/kaiden). It lists the sandboxes of a running Kaiden application, through the REST API that Kaiden exposes on `127.0.0.1`.
+`kdn` is the command line interface of [Kaiden](https://github.com/openkaiden/kaiden). It lists and deletes the sandboxes of a running Kaiden application, through the REST API that Kaiden exposes on `127.0.0.1`.
 
 It runs on Linux, macOS and Windows.
 
@@ -19,11 +19,12 @@ Kaiden must be running.
 ```sh
 kdn sandbox list                 # sandboxes of every gateway
 kdn sandbox list -o json         # same, as JSON
+kdn sandbox delete <name>
 ```
 
-`sandbox` can be shortened to `sbx` and `list` to `ls`.
+`sandbox` can be shortened to `sbx`, `list` to `ls` and `delete` to `rm`.
 
-`--gateway <name>` restricts the list to one gateway. Without it, `list` covers every gateway.
+`--gateway <name>` restricts a command to one gateway. Without it, `list` covers every gateway and the other commands look for the gateway that has the sandbox; they fail if several gateways have a sandbox with that name.
 
 ## How kdn finds Kaiden
 

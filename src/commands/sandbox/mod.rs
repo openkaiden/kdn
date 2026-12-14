@@ -14,6 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod delete;
 mod list;
 
 use std::error::Error;
@@ -31,6 +32,12 @@ pub enum SandboxCommands {
         #[arg(short, long)]
         output: Option<String>,
     },
+    /// Delete a sandbox
+    #[command(alias = "rm")]
+    Delete {
+        /// Sandbox name
+        name: String,
+    },
 }
 
 /// Runs a sandbox command against the running Kaiden.
@@ -40,5 +47,6 @@ pub fn run(command: SandboxCommands, gateway: Option<&str>) -> Result<(), Box<dy
         SandboxCommands::List { output } => {
             list::run(&api, gateway, output.as_deref() == Some("json"))
         }
+        SandboxCommands::Delete { name } => delete::run(&api, &name, gateway),
     }
 }

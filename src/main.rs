@@ -36,7 +36,7 @@ enum Commands {
         #[command(subcommand)]
         command: SandboxCommands,
 
-        /// Gateway name (optional: list covers every gateway)
+        /// Gateway name (optional: list covers every gateway, other commands find the sandbox's gateway)
         #[arg(long, global = true)]
         gateway: Option<String>,
     },
