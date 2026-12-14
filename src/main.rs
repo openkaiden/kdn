@@ -14,6 +14,10 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+// nothing calls the discovery yet: the first command removes this allowance
+#[allow(dead_code)]
+mod config;
+
 use clap::Parser;
 
 #[derive(Parser)]
