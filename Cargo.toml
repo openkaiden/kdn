@@ -28,4 +28,9 @@ path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", features = ["json"] }
 dirs = "6"
+comfy-table = "7"
+kdn-api-server = { git = "https://github.com/openkaiden/kdn-api", tag = "v0.18.0" }

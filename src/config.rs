@@ -18,6 +18,8 @@ use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use serde::de::DeserializeOwned;
+
 /// Port files to try, in order: only the one of KAIDEN_HOME_DIR when it is set; otherwise a dev
 /// instance started from the current checkout (current directory or any parent), then the
 /// installed application's data directory.
@@ -90,6 +92,19 @@ impl Api {
             host: format!("127.0.0.1:{port}"),
             authorization: format!("Bearer {token}"),
         })
+    }
+
+    fn get_text(&self, path: &str) -> Result<String, Box<dyn Error>> {
+        Ok(ureq::get(format!("http://{}{path}", self.host))
+            .header("Authorization", &self.authorization)
+            .call()
+            .map_err(|e| format!("Cannot reach Kaiden. Is the application running? ({e})"))?
+            .body_mut()
+            .read_to_string()?)
+    }
+
+    pub fn get_json<T: DeserializeOwned>(&self, path: &str) -> Result<T, Box<dyn Error>> {
+        Ok(serde_json::from_str(&self.get_text(path)?)?)
     }
 }
 

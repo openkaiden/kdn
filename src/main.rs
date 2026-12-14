@@ -14,16 +14,40 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-// nothing calls the discovery yet: the first command removes this allowance
-#[allow(dead_code)]
+mod commands;
 mod config;
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
+
+use commands::sandbox::SandboxCommands;
 
 #[derive(Parser)]
 #[command(name = "kdn", about = "Manage Kaiden sandboxes")]
-struct Cli {}
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
 
-fn main() {
-    Cli::parse();
+#[derive(Subcommand)]
+enum Commands {
+    /// Sandbox operations
+    #[command(alias = "sbx")]
+    Sandbox {
+        #[command(subcommand)]
+        command: SandboxCommands,
+
+        /// Gateway name (optional: list covers every gateway)
+        #[arg(long, global = true)]
+        gateway: Option<String>,
+    },
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let cli = Cli::parse();
+
+    match cli.command {
+        Commands::Sandbox { command, gateway } => {
+            commands::sandbox::run(command, gateway.as_deref())
+        }
+    }
 }
