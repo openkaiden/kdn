@@ -28,8 +28,21 @@ pub fn run(
     command: &[String],
     gateway: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    run_terminal(api, sandbox_name, command, gateway, false)
+}
+
+pub fn run_terminal(
+    api: &Api,
+    sandbox_name: &str,
+    command: &[String],
+    gateway: Option<&str>,
+    agent: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     let gateway = resolve_gateway(api, sandbox_name, gateway)?;
-    let path = format!("/api/gateways/{gateway}/sandboxes/{sandbox_name}/pty");
+    let mut path = format!("/api/gateways/{gateway}/sandboxes/{sandbox_name}/pty");
+    if agent {
+        path.push_str("?agent=true");
+    }
 
     let (mut ws, _) = tungstenite::connect(api.websocket_request(&path)?)?;
 

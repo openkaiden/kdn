@@ -22,6 +22,7 @@ kdn sandbox list -o json         # same, as JSON
 kdn sandbox delete <name>
 kdn sandbox terminal <name>      # shell in the sandbox (/bin/sh)
 kdn sandbox terminal <name> -- ls -la
+kdn sandbox agent <name>         # interactive agent session
 ```
 
 `sandbox` can be shortened to `sbx`, `list` to `ls` and `delete` to `rm`.

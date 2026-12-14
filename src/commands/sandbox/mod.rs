@@ -14,6 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod agent;
 mod delete;
 mod list;
 mod terminal;
@@ -47,6 +48,11 @@ pub enum SandboxCommands {
         #[arg(trailing_var_arg = true)]
         command: Vec<String>,
     },
+    /// Start an interactive agent session
+    Agent {
+        /// Sandbox name
+        name: String,
+    },
 }
 
 /// Runs a sandbox command against the running Kaiden.
@@ -60,5 +66,6 @@ pub fn run(command: SandboxCommands, gateway: Option<&str>) -> Result<(), Box<dy
         SandboxCommands::Terminal { name, command } => {
             terminal::run(&api, &name, &command, gateway)
         }
+        SandboxCommands::Agent { name } => agent::run(&api, &name, gateway),
     }
 }
