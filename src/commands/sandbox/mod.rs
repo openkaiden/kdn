@@ -16,6 +16,7 @@
 
 mod delete;
 mod list;
+mod terminal;
 
 use std::error::Error;
 
@@ -38,6 +39,14 @@ pub enum SandboxCommands {
         /// Sandbox name
         name: String,
     },
+    /// Connect to a sandbox terminal
+    Terminal {
+        /// Sandbox name
+        name: String,
+        /// Command to run (default: /bin/sh)
+        #[arg(trailing_var_arg = true)]
+        command: Vec<String>,
+    },
 }
 
 /// Runs a sandbox command against the running Kaiden.
@@ -48,5 +57,8 @@ pub fn run(command: SandboxCommands, gateway: Option<&str>) -> Result<(), Box<dy
             list::run(&api, gateway, output.as_deref() == Some("json"))
         }
         SandboxCommands::Delete { name } => delete::run(&api, &name, gateway),
+        SandboxCommands::Terminal { name, command } => {
+            terminal::run(&api, &name, &command, gateway)
+        }
     }
 }

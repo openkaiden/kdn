@@ -19,6 +19,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::de::DeserializeOwned;
+use tungstenite::client::IntoClientRequest;
+use tungstenite::handshake::client::Request;
 
 /// Port files to try, in order: only the one of KAIDEN_HOME_DIR when it is set; otherwise a dev
 /// instance started from the current checkout (current directory or any parent), then the
@@ -112,6 +114,14 @@ impl Api {
             .header("Authorization", &self.authorization)
             .call()?;
         Ok(())
+    }
+
+    pub fn websocket_request(&self, path: &str) -> Result<Request, Box<dyn Error>> {
+        let mut request = format!("ws://{}{path}", self.host).into_client_request()?;
+        request
+            .headers_mut()
+            .insert("Authorization", self.authorization.parse()?);
+        Ok(request)
     }
 }
 
